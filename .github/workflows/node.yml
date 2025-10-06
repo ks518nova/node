@@ -1,9 +1,7 @@
 name: Build Node.js Binaries for Release
 
 on:
-  push:
-    tags:
-      - 'v*'  # Trigger on version tags like v20.7.0
+  workflow_dispatch:
 
 jobs:
   build-node:
