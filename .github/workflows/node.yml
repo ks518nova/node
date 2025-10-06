@@ -1,0 +1,45 @@
+name: Build Node.js Binaries for Release
+
+on:
+  push:
+    tags:
+      - 'v*'  # Trigger on version tags like v20.7.0
+
+jobs:
+  build-node:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set Node.js version
+        run: |
+          NODE_VERSION="${GITHUB_REF##*/}"  # Tag like v20.7.0
+          echo "NODE_VERSION=$NODE_VERSION" >> $GITHUB_ENV
+
+      - name: Download Node.js tarball
+        run: |
+          wget https://nodejs.org/dist/$NODE_VERSION/node-$NODE_VERSION-linux-x64.tar.xz -O /tmp/node.tar.xz
+
+      - name: Extract Node.js tarball
+        run: |
+          mkdir -p /tmp/node
+          tar -xf /tmp/node.tar.xz -C /tmp/node
+
+      - name: Copy node, npm, npx binaries
+        run: |
+          mkdir -p binaries
+          cp /tmp/node/node-$NODE_VERSION-linux-x64/bin/node binaries/
+          cp /tmp/node/node-$NODE_VERSION-linux-x64/bin/npm binaries/
+          cp /tmp/node/node-$NODE_VERSION-linux-x64/bin/npx binaries/
+
+      - name: Make binaries executable
+        run: chmod +x binaries/*
+
+      - name: Create GitHub Release
+        uses: ncipollo/release-action@v1
+        with:
+          tag: ${{ github.ref_name }}
+          name: Node.js binaries ${{ github.ref_name }}
+          files: binaries/*
